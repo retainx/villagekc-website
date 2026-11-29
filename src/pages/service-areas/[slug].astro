@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -18,6 +19,15 @@ const { a } = Astro.props;
 const place = placeName(a);
 const projects = await getProjects({ city: a.slug, limit: 3 });
 const crumbs = [{ name: 'Service Areas', href: '/service-areas' }, { name: place, href: `/service-areas/${a.slug}` }];
+// Local copy is HTML, or a list of HTML blocks and { image, alt } photos from src/assets/areas/.
+const photos = import.meta.glob('../../assets/areas/*.{jpg,jpeg,png,webp}', { eager: true });
+const blocks = (Array.isArray(a.content) ? a.content : a.content ? [a.content] : []).map((b) => {
+  if (typeof b === 'string') return { html: b };
+  const src = photos[`../../assets/areas/${b.image}`]?.default;
+  if (!src) throw new Error(`Missing service-area photo: src/assets/areas/${b.image}`);
+  // Near-square or tall photos stay narrower so they don't fill the screen.
+  return { src, alt: b.alt, tall: src.height > src.width * 0.8, widths: [480, 820, 1640].filter((w) => w <= src.width) };
+});
 ---
 <Base
   title={`Electrician in ${place}`}
@@ -42,8 +52,18 @@ const crumbs = [{ name: 'Service Areas', href: '/service-areas' }, { name: place
 
   <section class="section">
     <div class="container prose-narrow">
-      {a.content
-        ? <div class="prose" set:html={a.content} />
+      {blocks.length
+        ? blocks.map((b) => (b.html
+          ? <div class="prose" set:html={b.html} />
+          : (
+            <Image
+              src={b.src}
+              alt={b.alt}
+              class={`area-photo${b.tall ? ' tall' : ''}`}
+              widths={b.widths.length ? b.widths : [b.src.width]}
+              sizes={b.tall ? '(max-width: 560px) 100vw, 520px' : '(max-width: 860px) 100vw, 820px'}
+            />
+          )))
         : (
           <div class="prose">
             <p>{site.name} provides residential electrical service to homeowners throughout {a.city}. Whether you need a new ceiling fan, a panel replacement, an EV charger or help tracking down a problem, we're a local, licensed electrician who can get it done right.</p>
