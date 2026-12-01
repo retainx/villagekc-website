@@ -21,7 +21,7 @@ export const site = {
   googleReviewUrl: 'https://g.page/r/CcjUtvcSHJz3EBM/review',
 
   // Google Analytics 4 measurement ID (G-XXXXXXXXXX). Empty = no analytics.
-  gaId: '',
+  gaId: 'G-594TSWDC1V',
 
   // Lead form target. Empty = not wired yet (the form shows a notice instead of sending).
   leadEndpoint: 'https://app.villagekc.com/api/public/lead', // estimating app: creates a Website lead + emails the owner
