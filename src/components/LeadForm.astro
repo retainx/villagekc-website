@@ -112,6 +112,7 @@ const { service = '', city = '', compact = false } = Astro.props;
         });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
+        window.gtag?.('event', 'generate_lead', { link_location: 'form' });
         status.textContent = '';
         status.className = 'form-status';
         // Swap the fields for the thank-you panel at the same height, then bring it into view.

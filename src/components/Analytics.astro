@@ -1,0 +1,35 @@
+---
+// Google Analytics 4 plus click tracking for calls, texts, emails and messages.
+// Loads only in production builds and only when site.gaId is set.
+import { site } from '../data/site.js';
+const id = import.meta.env.PROD ? site.gaId : '';
+---
+{id && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
+    <script is:inline define:vars={{ id }}>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', id);
+
+      // One listener catches every call/text/email link on the page, wherever it sits.
+      // link_location is the button's data-cta (hero-call, mobile-text, ...) or the area it's in.
+      const kinds = { 'tel:': 'click_call', 'sms:': 'click_text', 'mailto:': 'click_email' };
+      const area = (a) => a.dataset.cta
+        || (a.closest('.site-footer') && 'footer')
+        || (a.closest('.contact-list') && 'contact-list')
+        || (a.closest('.lead-form') && 'form')
+        || (a.closest('header') && 'header')
+        || 'page';
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        const kind = Object.keys(kinds).find((k) => href.startsWith(k));
+        if (kind) gtag('event', kinds[kind], { link_location: area(a) });
+        else if (href === '#estimate') gtag('event', 'click_message', { link_location: area(a) });
+      });
+    </script>
+  </>
+)}

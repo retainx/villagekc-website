@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileBar from '../components/MobileBar.astro';
+import Analytics from '../components/Analytics.astro';
 import { site } from '../data/site.js';
 import { areas, placeName } from '../data/areas.js';
 
@@ -67,6 +68,7 @@ const jsonLd = [business, crumbSchema, ...schema].filter(Boolean);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(ogImage, site.url).href} />
     <meta name="twitter:card" content="summary_large_image" />
+    <Analytics />
 
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

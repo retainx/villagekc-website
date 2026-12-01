@@ -20,6 +20,9 @@ export const site = {
   googleBusinessUrl: 'https://maps.google.com/maps?cid=17842166691526005960',
   googleReviewUrl: 'https://g.page/r/CcjUtvcSHJz3EBM/review',
 
+  // Google Analytics 4 measurement ID (G-XXXXXXXXXX). Empty = no analytics.
+  gaId: '',
+
   // Lead form target. Empty = not wired yet (the form shows a notice instead of sending).
   leadEndpoint: 'https://app.villagekc.com/api/public/lead', // estimating app: creates a Website lead + emails the owner
 };
